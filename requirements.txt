@@ -1,0 +1,5 @@
+PyQt5>=5.15.9
+SQLAlchemy>=2.0
+matplotlib>=3.7
+pytest>=7.0
+pyinstaller>=6.0
