@@ -26,7 +26,8 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgl1 libegl1 libxkbcommon0
+          sudo apt-get install -y libgl1 libegl1 libxkbcommon0 \
+            libfontconfig1 libfreetype6 libxext6 libx11-6
 
       - name: Install Python dependencies
         run: |
@@ -34,4 +35,10 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Run tests
-        run: python -m pytest -v
+        run: |
+          export QT_QPA_PLATFORM_PLUGIN_PATH="$(python -c 'from pathlib import Path; import PyQt5; print(Path(PyQt5.__file__).resolve().parent / "Qt5" / "plugins" / "platforms")')"
+          if ! QT_DEBUG_PLUGINS=1 python -c 'from PyQt5.QtWidgets import QApplication; app = QApplication([])' > "$RUNNER_TEMP/qt-startup.log" 2>&1; then
+            cat "$RUNNER_TEMP/qt-startup.log"
+            exit 1
+          fi
+          python -m pytest -v
