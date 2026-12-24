@@ -13,7 +13,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      QT_QPA_PLATFORM: offscreen
+      QT_QPA_PLATFORM: minimal
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -37,8 +37,4 @@ jobs:
       - name: Run tests
         run: |
           export QT_QPA_PLATFORM_PLUGIN_PATH="$(python -c 'from pathlib import Path; import PyQt5; print(Path(PyQt5.__file__).resolve().parent / "Qt5" / "plugins" / "platforms")')"
-          if ! QT_DEBUG_PLUGINS=1 python -c 'from PyQt5.QtWidgets import QApplication; app = QApplication([])' > "$RUNNER_TEMP/qt-startup.log" 2>&1; then
-            cat "$RUNNER_TEMP/qt-startup.log"
-            exit 1
-          fi
           python -m pytest -v
